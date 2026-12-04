@@ -7,6 +7,7 @@ namespace Payriff\Tests;
 use Payriff\Payriff;
 use Payriff\Webhook;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\IgnoreDeprecations;
 use PHPUnit\Framework\TestCase;
 
 final class WebhookAndClientTest extends TestCase
@@ -46,11 +47,25 @@ final class WebhookAndClientTest extends TestCase
         Webhook::parseOrderCallback($body);
     }
 
-    public function testAppKeyIsRequired(): void
+    #[DataProvider('blankKeys')]
+    public function testSecretKeyIsRequired(?string $secretKey): void
     {
-        $this->expectExceptionMessage('appKey is required');
+        $this->expectExceptionMessage('secretKey is required');
 
-        new Payriff('  ');
+        new Payriff($secretKey);
+    }
+
+    public static function blankKeys(): array
+    {
+        return [[null], ['  ']];
+    }
+
+    #[IgnoreDeprecations]
+    public function testDeprecatedAppKeyStillWorks(): void
+    {
+        $this->expectUserDeprecationMessage('appKey is deprecated; use secretKey');
+
+        self::assertNotNull((new Payriff(appKey: 'k'))->orders);
     }
 
     public function testExposesAllServices(): void

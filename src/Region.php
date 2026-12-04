@@ -7,13 +7,15 @@ namespace Payriff;
 enum Region: string
 {
     case AZERBAIJAN = 'azerbaijan';
+    case KSA = 'ksa';
+    /** @deprecated Use Region::KSA. */
     case SAUDI = 'saudi';
 
     public function baseUrl(): string
     {
         return match ($this) {
             self::AZERBAIJAN => 'https://api.payriff.com',
-            self::SAUDI => 'https://api.gccpay.sa',
+            self::KSA, self::SAUDI => 'https://api.gccpay.sa',
         };
     }
 
@@ -21,7 +23,7 @@ enum Region: string
     {
         return match ($this) {
             self::AZERBAIJAN => 'AZN',
-            self::SAUDI => 'SAR',
+            self::KSA, self::SAUDI => 'SAR',
         };
     }
 }

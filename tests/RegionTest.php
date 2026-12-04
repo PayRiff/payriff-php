@@ -20,12 +20,15 @@ final class RegionTest extends TestCase
     public function testRegionsMapToBaseUrlAndCurrency(): void
     {
         self::assertSame(['https://api.payriff.com', 'AZN'], [Region::AZERBAIJAN->baseUrl(), Region::AZERBAIJAN->currency()]);
-        self::assertSame(['https://api.gccpay.sa', 'SAR'], [Region::SAUDI->baseUrl(), Region::SAUDI->currency()]);
+        foreach ([Region::KSA, Region::SAUDI] as $region) {
+            self::assertSame(['https://api.gccpay.sa', 'SAR'], [$region->baseUrl(), $region->currency()]);
+        }
+        self::assertSame(Region::KSA, Region::from('ksa'));
     }
 
-    public function testSaudiDefaultsToSar(): void
+    public function testKsaDefaultsToSar(): void
     {
-        $payriff = $this->server->client(region: Region::SAUDI);
+        $payriff = $this->server->client(region: Region::KSA);
 
         $this->server->ok('POST', '/api/v3/orders', ['orderId' => 'ORD-1']);
         $payriff->orders->create(['amount' => 1]);
@@ -44,7 +47,7 @@ final class RegionTest extends TestCase
     {
         $this->server->ok('POST', '/api/v3/orders', ['orderId' => 'ORD-1']);
 
-        $this->server->client(region: Region::SAUDI)->orders->create(['amount' => 1, 'currency' => 'USD']);
+        $this->server->client(region: Region::KSA)->orders->create(['amount' => 1, 'currency' => 'USD']);
 
         self::assertSame('USD', $this->server->lastJson()['currency']);
     }

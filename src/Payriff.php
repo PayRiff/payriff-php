@@ -24,20 +24,25 @@ final class Payriff
     public readonly InvoicesService $invoices;
 
     public function __construct(
-        string $appKey,
+        ?string $secretKey = null,
         ?string $merchantId = null,
         float $timeout = 60.0,
         float $connectTimeout = 10.0,
         ?string $baseUrl = null,
         Region $region = Region::AZERBAIJAN,
+        ?string $appKey = null,
     ) {
-        if (trim($appKey) === '') {
-            throw new \InvalidArgumentException('appKey is required');
+        if ($appKey !== null) {
+            trigger_error('appKey is deprecated; use secretKey', E_USER_DEPRECATED);
+            $secretKey ??= $appKey;
+        }
+        if ($secretKey === null || trim($secretKey) === '') {
+            throw new \InvalidArgumentException('secretKey is required');
         }
         if ($timeout <= 0 || $connectTimeout <= 0) {
             throw new \InvalidArgumentException('timeouts must be positive numbers of seconds');
         }
-        $transport = new Transport($baseUrl ?? $region->baseUrl(), $appKey, $merchantId, $timeout, $connectTimeout);
+        $transport = new Transport($baseUrl ?? $region->baseUrl(), $secretKey, $merchantId, $timeout, $connectTimeout);
         $currency = $region->currency();
         $this->orders = new OrdersService($transport, $currency);
         $this->payments = new PaymentsService($transport, $currency);

@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- Documented `clientSecret` in the create-order response, set when the application has an active
+  publishable key. The value was already returned.
+- The app key is now called the secret key: `new Payriff(secretKey: ...)`. `appKey:` still works but
+  triggers an `E_USER_DEPRECATED` notice. Positional calls (`new Payriff($key)`) are unchanged.
+- Added `Region::KSA` for Saudi Arabia. `Region::SAUDI` still works but is deprecated.
+
 ## 0.2.0 (unreleased)
 
 - Added: Saudi Arabia support via `new Payriff(..., region: Region::SAUDI)`. It uses

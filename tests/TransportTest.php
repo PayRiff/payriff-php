@@ -41,7 +41,7 @@ final class TransportTest extends TestCase
         $this->server->client()->orders->get('ORD-1');
 
         $headers = $this->server->last()['headers'];
-        self::assertSame('app-key', $headers['authorization']);
+        self::assertSame('secret-key', $headers['authorization']);
         self::assertSame('payriff-php/' . Payriff::VERSION, $headers['user-agent']);
         self::assertSame('application/json', $headers['accept']);
         self::assertArrayNotHasKey('content-type', $headers);
@@ -184,7 +184,7 @@ final class TransportTest extends TestCase
     public function testConnectionFailureRaisesConnectionException(): void
     {
         try {
-            (new Payriff('app-key', baseUrl: 'http://127.0.0.1:1'))->orders->get('ORD-1');
+            (new Payriff('secret-key', baseUrl: 'http://127.0.0.1:1'))->orders->get('ORD-1');
             self::fail('expected exception');
         } catch (PayriffConnectionException $e) {
             self::assertSame(0, $e->getHttpStatus());
@@ -195,6 +195,6 @@ final class TransportTest extends TestCase
     {
         $this->expectException(PayriffConnectionException::class);
 
-        (new Payriff('app-key', connectTimeout: 0.05, baseUrl: 'http://10.255.255.1'))->orders->get('ORD-1');
+        (new Payriff('secret-key', connectTimeout: 0.05, baseUrl: 'http://10.255.255.1'))->orders->get('ORD-1');
     }
 }

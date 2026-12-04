@@ -35,7 +35,7 @@ final class OrdersTest extends TestCase
     {
         $this->server->ok('POST', '/api/v3/orders', [
             'orderId' => 'ORD-1', 'paymentUrl' => 'https://pay.payriff.com/ORD-1', 'transactionId' => 77,
-            'comissionRate' => 2.5, 'amount' => 10, 'fee' => 0.25, 'totalAmount' => 10.25,
+            'comissionRate' => 2.5, 'amount' => 10, 'fee' => 0.25, 'totalAmount' => 10.25, 'clientSecret' => 'pr_cs_v1_abc',
         ]);
 
         $response = $this->server->client()->orders->create([
@@ -49,7 +49,7 @@ final class OrdersTest extends TestCase
         ]);
 
         $sent = $this->server->last();
-        self::assertSame('app-key', $sent['headers']['authorization']);
+        self::assertSame('secret-key', $sent['headers']['authorization']);
         self::assertSame('rrn-1', $sent['headers']['x-request-rrn']);
         self::assertSame('application/json', $sent['headers']['content-type']);
         self::assertSame(
@@ -59,7 +59,7 @@ final class OrdersTest extends TestCase
         );
         self::assertSame([
             'orderId' => 'ORD-1', 'paymentUrl' => 'https://pay.payriff.com/ORD-1', 'transactionId' => 77,
-            'amount' => 10, 'fee' => 0.25, 'totalAmount' => 10.25, 'commissionRate' => 2.5,
+            'amount' => 10, 'fee' => 0.25, 'totalAmount' => 10.25, 'clientSecret' => 'pr_cs_v1_abc', 'commissionRate' => 2.5,
         ], $response);
     }
 

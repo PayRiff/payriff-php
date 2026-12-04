@@ -96,6 +96,6 @@ final class MockServer
 
     public function client(mixed ...$options): Payriff
     {
-        return new Payriff(...($options + ['appKey' => 'app-key', 'merchantId' => 'ES1000000', 'baseUrl' => $this->url()]));
+        return new Payriff(...($options + ['secretKey' => 'secret-key', 'merchantId' => 'ES1000000', 'baseUrl' => $this->url()]));
     }
 }

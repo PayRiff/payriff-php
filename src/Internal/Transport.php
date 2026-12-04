@@ -16,7 +16,7 @@ final class Transport
 
     public function __construct(
         string $baseUrl,
-        private readonly string $appKey,
+        private readonly string $secretKey,
         private readonly ?string $merchantId,
         private readonly float $timeout,
         private readonly float $connectTimeout,
@@ -45,7 +45,7 @@ final class Transport
         $headers = [
             'Accept: ' . $accept,
             'User-Agent: payriff-php/' . Payriff::VERSION,
-            'Authorization: ' . $this->appKey,
+            'Authorization: ' . $this->secretKey,
         ];
         foreach ($options['headers'] ?? [] as $name => $value) {
             if ($value !== null) {
