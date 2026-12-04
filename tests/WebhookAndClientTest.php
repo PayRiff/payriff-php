@@ -7,7 +7,6 @@ namespace Payriff\Tests;
 use Payriff\Payriff;
 use Payriff\Webhook;
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\Attributes\IgnoreDeprecations;
 use PHPUnit\Framework\TestCase;
 
 final class WebhookAndClientTest extends TestCase
@@ -60,12 +59,21 @@ final class WebhookAndClientTest extends TestCase
         return [[null], ['  ']];
     }
 
-    #[IgnoreDeprecations]
     public function testDeprecatedAppKeyStillWorks(): void
     {
-        $this->expectUserDeprecationMessage('appKey is deprecated; use secretKey');
+        $deprecations = [];
+        set_error_handler(static function (int $level, string $message) use (&$deprecations): bool {
+            $deprecations[] = $message;
+            return true;
+        }, E_USER_DEPRECATED);
+        try {
+            $payriff = new Payriff(appKey: 'k');
+        } finally {
+            restore_error_handler();
+        }
 
-        self::assertNotNull((new Payriff(appKey: 'k'))->orders);
+        self::assertSame(['appKey is deprecated; use secretKey'], $deprecations);
+        self::assertNotNull($payriff->orders);
     }
 
     public function testExposesAllServices(): void
